@@ -35,6 +35,11 @@ app.use('/api/metrics', require('./routes/metrics'));
 app.use('/api/ai', require('./routes/ai'));
 app.use('/api/incidents', require('./routes/incidents'));
 app.use('/api/stats', require('./routes/stats'));
+app.use('/api/predictions', require('./routes/predictions'));
+app.use('/api/automation', require('./routes/automation'));
+app.use('/api/assets', require('./routes/assets'));
+app.use('/api/audit', require('./routes/audit'));
+app.use('/api/onboard', require('./routes/onboard'));
 
 // Readiness probe
 app.get('/ready', (_req, res) => res.json({ status: 'ok', ts: new Date().toISOString() }));

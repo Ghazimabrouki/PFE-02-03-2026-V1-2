@@ -311,6 +311,16 @@ main() {
     run_health_check
   fi
 
+  # Run deployment verification
+  if [ -f "${SCRIPT_DIR}/verify_deployment.sh" ]; then
+    read -p "Do you want to verify the deployment? (y/n): " run_verify_choice
+    if [ "$run_verify_choice" == "y" ]; then
+      chmod +x "${SCRIPT_DIR}/verify_deployment.sh"
+      figlet "Verifying Deployment" | lolcat
+      bash "${SCRIPT_DIR}/verify_deployment.sh"
+    fi
+  fi
+
   figlet "All done!" | lolcat
   echo -e "${GREEN}============================================${NC}"
   echo -e "${GREEN}SOC Setup Complete!${NC}"

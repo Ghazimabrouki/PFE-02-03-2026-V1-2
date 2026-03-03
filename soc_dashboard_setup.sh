@@ -129,12 +129,50 @@ deploy_services() {
 
     cd "${SCRIPT_DIR}"
 
-    # Build images
-    ${COMPOSE_CMD} -f docker-compose.yml --profile soc build --no-cache 2>&1 | tail -5
+    # Ensure node_modules are installed for backend
+    if [[ ! -d "soc-dashboard/backend/node_modules" ]]; then
+        log_info "Installing backend dependencies..."
+        cd soc-dashboard/backend
+        npm install --production 2>&1 | tail -5
+        cd "${SCRIPT_DIR}"
+    fi
+
+    # Build frontend production bundle
+    log_info "Building frontend production bundle..."
+    cd soc-dashboard/frontend
+    if [[ ! -d "node_modules" ]]; then
+        npm install 2>&1 | tail -5
+    fi
+    npm run build 2>&1 | tail -10
+    cd "${SCRIPT_DIR}"
+    log_success "Frontend built successfully"
+
+    # Build Docker images
+    log_info "Building Docker images (this may take a few minutes)..."
+    ${COMPOSE_CMD} -f docker-compose.yml --profile soc build 2>&1 | tail -10
     log_success "Docker images built"
 
-    # Start services
-    ${COMPOSE_CMD} -f docker-compose.yml --profile soc up -d 2>&1
+    # Start AI services first (Ollama + DeepSeek)
+    log_info "Starting AI services (Ollama + DeepSeek-R1)..."
+    ${COMPOSE_CMD} -f docker-compose.yml --profile soc up -d ollama deepseek-setup open-webui 2>&1
+    log_success "AI services started"
+
+    # Wait for Ollama to be ready
+    log_info "Waiting for Ollama to initialize (this may take 1-2 minutes)..."
+    for i in $(seq 1 60); do
+        if curl -sf -m 2 http://localhost:11434/api/tags &>/dev/null; then
+            log_success "Ollama is ready (attempt ${i}/60)"
+            break
+        fi
+        if [[ $i -eq 60 ]]; then
+            log_warn "Ollama not ready after 2 minutes — it may need more time"
+        fi
+        sleep 2
+    done
+
+    # Start SOC services
+    log_info "Starting SOC dashboard services..."
+    ${COMPOSE_CMD} -f docker-compose.yml --profile soc up -d soc-backend soc-frontend soc-correlator 2>&1
     log_success "SOC containers started"
 
     # Wait for backend to be healthy

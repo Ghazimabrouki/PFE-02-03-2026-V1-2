@@ -1,16 +1,22 @@
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import {
     LayoutDashboard, ShieldAlert, GitMerge, BarChart3,
-    Brain, HeartPulse, Shield
+    Brain, HeartPulse, Shield, ServerCog, Boxes, TrendingUp,
+    MessageSquare, Zap, Network, Settings, FileText
 } from 'lucide-react';
 
 const NAV = [
-    { to: '/overview', label: 'Overview', icon: LayoutDashboard },
+    { to: '/overview', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/onboard', label: 'Onboard System', icon: ServerCog },
+    { to: '/assets', label: 'Assets', icon: Boxes },
     { to: '/alerts', label: 'Alerts', icon: ShieldAlert },
     { to: '/incidents', label: 'Incidents', icon: GitMerge },
-    { to: '/metrics', label: 'Metrics', icon: BarChart3 },
-    { to: '/ai-triage', label: 'AI Triage', icon: Brain },
-    { to: '/health', label: 'Health', icon: HeartPulse },
+    { to: '/predictions', label: 'Predictions', icon: TrendingUp },
+    { to: '/ai-assistant', label: 'AI Assistant', icon: MessageSquare },
+    { to: '/automation', label: 'Automation Center', icon: Zap },
+    { to: '/analytics', label: 'Visual Analytics', icon: Network },
+    { to: '/settings', label: 'Settings', icon: Settings },
+    { to: '/audit', label: 'Audit & Logs', icon: FileText },
 ];
 
 export default function Sidebar() {
